@@ -65,3 +65,6 @@ scripts/build-k2.sh            唯一构建入口：板型 → 补丁 → 工具
 - **`hw_nat_mode=2`（Disable (Slow)）**：关掉 MT7620 的硬件 NAT / FoE offload，改走 Linux 软件 NAT。K2 的 `mtk_esw` 硬 NAT 在长时间大流量下有死锁案例，表现是 LAN 全断、DHCP 与 WebUI 同时失联、只能断电重启。关掉后 CPU 占用略升，百兆口无感，稳定性优先。
 - **`zram_enable=1`**：用户态由 `CONFIG_FIRMWARE_INCLUDE_ZRAM=y` 打开（本仓库模板已从注释状态改为启用，经 `cflags.mk` 注入 `-DSUPPORT_ZRAM`），`start_services_once()` 里 `start_zram()` 会 `module_smart_load("zram", "num_devices=1")`、按 `totalram/4` 给 `/dev/zram0` 设 disksize、`mkswap` 后 `swapon -p 32767`。内核侧需要 `CONFIG_ZSMALLOC=y` + `CONFIG_ZRAM=m`（`patches/0004` 补上，上游 PSG1218 内核配置原本没有 zram）。
 - 想恢复厂商行为：WebUI「系统管理 → 系统设置」里把硬件加速调回 `Offload TCP/UDP for LAN/WLAN`、zram 设为禁用，或在 SSH 里 `nvram set hw_nat_mode=4 && nvram set zram_enable=0 && nvram commit && reboot`。
+
+<!-- build trigger 
+<!-- build trigger 20261227-085402 -->
