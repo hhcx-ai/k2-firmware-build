@@ -149,3 +149,4 @@ if [ "$size" -gt "$FW_MAX" ]; then
     die "固件超出 8MB flash 可用区，需要继续裁剪 CONFIG_FIRMWARE_INCLUDE_*"
 fi
 echo "  剩余余量：$((FW_MAX - size)) 字节"
+# build trigger 20261227-085440
