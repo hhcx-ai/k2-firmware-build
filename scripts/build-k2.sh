@@ -88,7 +88,9 @@ for p in "$PATCH_DIR"/*.patch; do
         die "补丁无法应用：$name（上游改动后需重新生成补丁）"
     fi
 done
-shopt -u nullglob
+LIBC_VER="$(awk -F= '/^SRC_VER[[:space:]]*=/{gsub(/[[:space:]]/,"",$2); print $2}' "$PADAVAN_DIR/trunk/libc/Makefile")"
+echo "  uClibc-ng: $LIBC_VER"
+[ "$LIBC_VER" = "1.0.57" ] || die "uClibc-ng 版本不对：$LIBC_VER（应为 1.0.57）"
 
 if [ "${SKIP_BUILD:-0}" = "1" ]; then
     say "SKIP_BUILD=1，源码已就绪，退出"

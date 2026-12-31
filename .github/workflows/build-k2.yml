@@ -55,10 +55,15 @@ jobs:
           set -euo pipefail
           REF="${{ github.event.inputs.padavan_ref || 'c29b12da69b1593a6e8cf65cd43767fc99bb6386' }}"
           git clone --depth=1 "${NG_REPO}" "${PADAVAN_DIR}"
-          if git -C "${PADAVAN_DIR}" fetch --depth=1 origin "${REF}" 2>/dev/null; then
-            git -C "${PADAVAN_DIR}" checkout -q FETCH_HEAD
-          else
-            echo "::warning::fetch ${REF} 失败，使用默认分支 HEAD"
+          if ! git -C "${PADAVAN_DIR}" fetch --depth=1 origin "${REF}"; then
+            echo "::error::fetch ${REF} 失败，停止构建（禁止回落到默认分支 HEAD）"
+            exit 1
+          fi
+          git -C "${PADAVAN_DIR}" checkout -q FETCH_HEAD
+          HEAD_SHA="$(git -C "${PADAVAN_DIR}" rev-parse HEAD)"
+          if [[ "${REF}" =~ ^[0-9a-f]{40}$ ]] && [ "${HEAD_SHA}" != "${REF}" ]; then
+            echo "::error::期望 ${REF}，实际检出 ${HEAD_SHA}"
+            exit 1
           fi
           git -C "${PADAVAN_DIR}" log -1 --oneline
 
@@ -66,7 +71,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.PADAVAN_DIR }}/toolchain/out
-          key: padavan-ng-toolchain-${{ runner.os }}-v2
+          key: padavan-ng-toolchain-${{ runner.os }}-v3-uclibc-1.0.57
 
       - name: Build firmware
         run: |
