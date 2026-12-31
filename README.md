@@ -41,6 +41,7 @@ patches/0003-timed-reboot.patch    定时重启（WebUI 系统管理页 + cron�
 patches/0004-hw-nat-off-zram-on.patch  默认关硬件 NAT（hw_nat_mode=2）+ 开 zram（zram_enable=1、内核 CONFIG_ZRAM=m）
 patches/0005-keep-tun.patch   保留内核 CONFIG_TUN（非 USB 板型默认会被关）
 patches/0006-uclibc-1.0.57.patch  uClibc-ng 固定回 1.0.57（上游 c29b12da 默认 1.0.58，上游后来因 MT7620 异常回退到 1.0.57）
+patches/0007-dropbear-dbclient-symlink.patch  补上 /usr/bin/dbclient -> dropbearmulti，修复 dropbear scp
 scripts/build-k2.sh            唯一构建入口：板型 → 补丁 → 工具链 → 编译 → 收产物（校验 uClibc-ng=1.0.57）
 ```
 

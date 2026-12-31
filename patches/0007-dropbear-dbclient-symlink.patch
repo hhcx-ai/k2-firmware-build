@@ -1,0 +1,10 @@
+--- a/trunk/user/dropbear/Makefile
++++ b/trunk/user/dropbear/Makefile
+@@ -64,6 +64,7 @@ romfs:
+ 	$(ROMFSINST) $(SRC_NAME)/dropbearmulti /usr/bin/dropbearmulti
+ 	$(ROMFSINST) -p +x /usr/bin/sshd.sh
+ 	$(ROMFSINST) -s dropbearmulti /usr/bin/ssh
++	$(ROMFSINST) -s dropbearmulti /usr/bin/dbclient
+ 	$(ROMFSINST) -s dropbearmulti /usr/bin/scp
+ 	$(ROMFSINST) -s dropbearmulti /usr/bin/dropbearkey
+ 	$(ROMFSINST) -s dropbearmulti /usr/bin/dropbearconvert
