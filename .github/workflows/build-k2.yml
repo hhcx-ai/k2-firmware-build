@@ -116,4 +116,4 @@ jobs:
           tag="k2-$(date +%Y%m%d)-${GITHUB_RUN_NUMBER}"
           gh release create "$tag" out/*.trx \
             --title "K2 padavan-ng $tag" \
-            --notes "PHICOMM K2/PSG1218 (MT7620A+MT7612E, 8MB/64MB) padavan-ng 构建：中文界面、LAN 192.168.123.1、时区北京+阿里 NTP、定时重启。首次刷入前在 Breed 备份 Factory(0x40000)。"
+            --notes "PHICOMM K2/PSG1218 (MT7620A+MT7612E, 8MB/64MB) padavan-ng 构建：中文界面、LAN 192.168.123.1、时区北京+阿里 NTP、定时重启；内置 /usr/sbin/chinadns-ng（2025.08.09 + wolfssl/DoT，预编译 mipsel 静态二进制）。首次刷入前在 Breed 备份 Factory(0x40000)。"

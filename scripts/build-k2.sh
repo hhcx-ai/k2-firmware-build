@@ -17,6 +17,8 @@ PATCH_DIR="$REPO_ROOT/patches"
 PADAVAN_DIR="${PADAVAN_DIR:-$REPO_ROOT/padavan-ng}"
 OUT_DIR="${OUT_DIR:-$PWD/out}"
 FW_MAX=7798784            # 0x770000，8MB flash 里固件区可用上限
+CHINADNS_BIN="$REPO_ROOT/prebuilt/chinadns-ng-mipsel-wolfssl"
+CHINADNS_SHA256="760544a88724e3b1b9eac79c9400231e81aa8786f8f00a979229e175811ffe6d"
 DATE="$(date +%Y%m%d)"
 LOG_DIR="$OUT_DIR/logs"
 
@@ -88,6 +90,20 @@ for p in "$PATCH_DIR"/*.patch; do
         die "补丁无法应用：$name（上游改动后需重新生成补丁）"
     fi
 done
+# ---------------------------------------------------------------- 2.5 chinadns-ng
+say "安装 chinadns-ng 预编译包"
+[ -f "$CHINADNS_BIN" ] || die "找不到 chinadns-ng 预编译文件：$CHINADNS_BIN"
+echo "$CHINADNS_SHA256  $CHINADNS_BIN" | sha256sum -c - || die "chinadns-ng 预编译文件 SHA256 不匹配"
+CHINADNS_PKG="$PADAVAN_DIR/trunk/user/chinadns-ng"
+mkdir -p "$CHINADNS_PKG"
+install -m 0755 "$CHINADNS_BIN" "$CHINADNS_PKG/chinadns-ng"
+cp -f "$REPO_ROOT/prebuilt/chinadns-ng.Makefile" "$CHINADNS_PKG/Makefile"
+if ! grep -qE '^[[:space:]]*dir_y[[:space:]]*\+=[[:space:]]*chinadns-ng([[:space:]]|$)' "$PADAVAN_DIR/trunk/user/Makefile"; then
+    sed -i '/^dir_y[[:space:]]*+= dnsmasq$/a dir_y += chinadns-ng' "$PADAVAN_DIR/trunk/user/Makefile"
+fi
+grep -nE 'chinadns-ng' "$PADAVAN_DIR/trunk/user/Makefile" | sed 's/^/  user\/Makefile: /'
+echo "  prebuilt chinadns-ng: $(stat -c%s "$CHINADNS_PKG/chinadns-ng") 字节"
+
 LIBC_VER="$(awk -F= '/^SRC_VER[[:space:]]*=/{gsub(/[[:space:]]/,"",$2); print $2}' "$PADAVAN_DIR/trunk/libc/Makefile")"
 echo "  uClibc-ng: $LIBC_VER"
 [ "$LIBC_VER" = "1.0.57" ] || die "uClibc-ng 版本不对：$LIBC_VER（应为 1.0.57）"
@@ -137,6 +153,12 @@ if [ "$rc" -ne 0 ]; then
     echo "ERROR: build_firmware.sh 退出码 $rc，日志：$BUILD_LOG" >&2
     exit "$rc"
 fi
+
+# 进镜像前最后校验：确认 chinadns-ng 已被装进 romfs 且内容逐字节一致
+CHINADNS_ROMFS="$PADAVAN_DIR/trunk/romfs/usr/sbin/chinadns-ng"
+[ -f "$CHINADNS_ROMFS" ] || die "固件 romfs 中没有 /usr/sbin/chinadns-ng"
+echo "$CHINADNS_SHA256  $CHINADNS_ROMFS" | sha256sum -c - || die "固件内 chinadns-ng 与预编译文件 SHA256 不一致"
+echo "  romfs 校验通过：/usr/sbin/chinadns-ng"
 
 # ---------------------------------------------------------------- 5. 收产物
 say "收集产物"

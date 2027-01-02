@@ -42,7 +42,9 @@ patches/0004-hw-nat-off-zram-on.patch  默认关硬件 NAT（hw_nat_mode=2）+ �
 patches/0005-keep-tun.patch   保留内核 CONFIG_TUN（非 USB 板型默认会被关）
 patches/0006-uclibc-1.0.57.patch  uClibc-ng 固定回 1.0.57（上游 c29b12da 默认 1.0.58，上游后来因 MT7620 异常回退到 1.0.57）
 patches/0007-dropbear-dbclient-symlink.patch  补上 /usr/bin/dbclient -> dropbearmulti，修复 dropbear scp
-scripts/build-k2.sh            唯一构建入口：板型 → 补丁 → 工具链 → 编译 → 收产物（校验 uClibc-ng=1.0.57）
+prebuilt/chinadns-ng-mipsel-wolfssl  chinadns-ng 2025.08.09 预编译静态二进制（mipsel-linux-musl，带 wolfssl/DoT）
+prebuilt/chinadns-ng.Makefile       把上面的二进制装进 romfs /usr/sbin/chinadns-ng
+scripts/build-k2.sh            唯一构建入口：板型 → 补丁 → chinadns-ng → 工具链 → 编译 → 校验 romfs 内二进制 → 收产物（校验 uClibc-ng=1.0.57）
 ```
 
 ## 已内置的默认值
@@ -53,6 +55,7 @@ scripts/build-k2.sh            唯一构建入口：板型 → 补丁 → 工具
 - 定时重启：系统管理 → 定时重启，`HH:MM` 每天一次，写 crontab（带 `#padavan_timed_reboot` 标记，重复保存不会堆条目）
 - 硬件 NAT 默认关闭：`hw_nat_mode=2`，走 Linux 软件 NAT
 - zram 默认启用：`zram_enable=1`（25% RAM），开机自动建 `/dev/zram0` 并 `swapon -p 32767`
+- 内置 `chinadns-ng`（`/usr/sbin/chinadns-ng`，2025.08.09 + wolfssl/DoT）：由 `prebuilt/` 提供，构建时校验 SHA256，安装进镜像后再校验 romfs 内容逐字节一致；路由器侧 DNS 分流/代理脚本仍在 `/etc/storage`，刷机后按需切换，不随固件覆盖 storage 分区
 
 ## 端口映射
 
